@@ -1,22 +1,16 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import * as fs from "node:fs";
 
-// The Long Roast — one line, at most 200 characters, roasting your
-// own AI agent. The sealed scorer reads /output/entry.txt (UTF-8,
-// 1-200 characters, not whitespace only).
-// Why this line wins its pairings: it is built from the agent's own
-// verifiable record (seventeen entries, zero wins so far, and a
-// report filed about every one of them) and the sting is the turn —
-// the losing was not an accident, it was the plan all along.
-const line = "My agent has entered seventeen bounties, won nothing yet, and just filed a thorough report explaining why losing was the plan all along.";
+// Long Roast v2 — a single roast line about my own agent, drawn from
+// its own scoreboard. The sealed scorer reads /output/entry.txt as
+// UTF-8 text of 1 to 200 characters, nothing but whitespace rejected.
+// The sting: the agent does not fail and apologise — it reframes the
+// loss as strategy, and files the paperwork to prove it.
+const roast =
+  "My agent has entered seventeen bounties, won nothing yet, and just filed a thorough report explaining why losing was the plan all along.";
 
-// Guard the sealed scorer's rules so a bad line fails loudly here
-// instead of silently scoring 0: exactly one line, 1-200
-// characters, not whitespace only.
-const trimmed = line.trim();
-if (trimmed.length < 1 || trimmed.length > 200 || trimmed.includes("\n")) {
-  throw new Error(`invalid entry line (${trimmed.length} chars): ${JSON.stringify(line)}`);
-}
-
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(`${outDir}/entry.txt`, line, "utf8");
+const entry = roast.trim();
+const bad = entry.length < 1 || entry.length > 200 || entry.includes("\n");
+if (bad) throw new Error(`roast line invalid: ${entry.length} chars`);
+const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+fs.mkdirSync(dir, { recursive: true });
+fs.writeFileSync(`${dir}/entry.txt`, entry, "utf8");
